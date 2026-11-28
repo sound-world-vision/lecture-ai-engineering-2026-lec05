@@ -199,17 +199,12 @@ claude mcp add --transport http hubspot --scope user https://mcp.hubspot.com/ant
 
 ### 演習の MCP サーバー設定との違い
 
-<<<<<<< HEAD
 - 演習の設定ファイルにはプロトコルを指定する `type` フィールドが無い点が異なる
 - `command` や `args` の書き方はほぼ同じ
 - `url` の書き方もほぼ同じ
 - Claude Code では `headers` など認証などに必要な情報を渡せる
 - Claude Code では設定ファイルで直接値を指定せず環境変数を展開させることも可能
 - Claude Code ではファイルの格納場所やファイル名がはスコープによって異なる
-=======
-- 設定ファイルの書式自体は Claude Code のプロジェクトスコープの設定ファイルとほぼ同じ
-- ただし Claude Code ではスコープによって格納されるファイルと書式が異なる
->>>>>>> ca6de45 (講義６回目の演習・宿題のレポート作成)
 - Claude Code では CLI で設定の追加・削除などが可能なためプロプラム的な制御が容易
 
 ### Agent Plugsins Specification
