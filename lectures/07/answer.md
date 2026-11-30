@@ -4,20 +4,71 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行： Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "brxEawySDbKyPxuBaYHMWxOTTst568fAsfmeVyulcu0="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行： Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`： "E257HLUBCN63SE"
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）： HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-11-30T11:29:12.327000+00:00 2026/11/30/[$LATEST]eb2cf8fa8f874f019d3969fdb2650578 Using model: us.amazon.nova-lite-v1:0
+2026-11-30T11:29:13.631000+00:00 2026/11/30/[$LATEST]eb2cf8fa8f874f019d3969fdb2650578 Bedrock response: {"output": {"message": {"content": [{"text": "私はAIアシスタントです。具体的には、自然言語処理技術を活用して、テキストベースの質問やタスクに対して、情報を提供したり、支援を行ったりする役割を担っています。あなたが質問や課題を投げかけたり、情報やアドバイスを求めたりすれば、それに対してできる限り適切な回答や助言を提供します。例えば、情報の提供、問題解決のヒント、学習や研究のサポートなどです。どうすればお手伝いできますか？"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 2, "outputTokens": 116, "totalTokens": 118, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-11-30T11:29:13.648000+00:00 2026/11/30/[$LATEST]eb2cf8fa8f874f019d3969fdb2650578 REPORT RequestId: c1990f78-74a6-4bb5-8e49-8596182ec8de   Duration: 3186.92 ms    Billed Duration: 3588 ms        Memory Size: 128 MB   Max Memory Used: 90 MB   Init Duration: 400.12 ms
+2026-11-30T11:29:27.656000+00:00 2026/11/30/[$LATEST]eb2cf8fa8f874f019d3969fdb2650578 Using model: us.amazon.nova-lite-v1:0
+2026-11-30T11:29:30.853000+00:00 2026/11/30/[$LATEST]eb2cf8fa8f874f019d3969fdb2650578 Bedrock response: {"output": {"message": {"content": [{"text": "私が持つ知識は、2022年9月時点までに広く公開された情報に基づいています。この範囲内で、さまざまな分野の知識を提供することができます。以下に、いくつかの例を挙げます：\n\n### 科学と技術\n- **物理学**：基本的な法則、量子力学、相対性理論など\n- **化学**：元素周期表、化学反応、有機化学の基本など\n-**生物学**：細胞構造、遺伝学、生態学など\n- **情報技術**：プログラミング言語（Python、Java、C++など）、アルゴリズム、データベースなど\n\n### 社会科学\n- **経済学**：マクロ経済学、ミクロ経済学、経済政策など\n- **心理学**：基本的な理論、心理療法の種類など\n- **政治学**：政治システム、国際関係理論など\n\n### 人文科学\n- **歴史**：世界史、地域史、重要な出来事など\n- **文学**：著名な作家、文学ジャンル、文学理論など\n- **哲学**：主要な哲学者、哲学的思想と流派など\n\n### その他\n- **芸術**：絵画、音楽、映画などの歴史と分析\n- **言語**：言語学、言語の構造、言語の学習方法など\n- **スポーツ**：競技のルール、著名な選手、歴史的な出来事など\n\nただし、最新の研究や事象については、2022年9月以降の情報は提供できません。また、専門的で詳細な情報については、常に最新の文献や専門家に相談することをお勧めします。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 132, "outputTokens": 404, "totalTokens": 536, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-11-30T11:29:30.867000+00:00 2026/11/30/[$LATEST]eb2cf8fa8f874f019d3969fdb2650578 REPORT RequestId: 601e8be1-272d-4c30-8756-79425f6b0964   Duration: 3211.96 ms    Billed Duration: 3212 ms        Memory Size: 128 MB   Max Memory Used: 90 MB
 ```
 
 - 気づき・疑問：
