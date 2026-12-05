@@ -72,12 +72,13 @@
 ```
 
 - 気づき・疑問：
+  - terraform はクラウドベンダーに関わらず使用できると聞いていたが、実際には特に抽象化されているわけではないため結局それぞれのサービスの知識が必要
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか： 発展2
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
   - 動作
@@ -89,56 +90,66 @@
     - 実行時間
       - Duration: 3186.92 ms    Billed Duration: 3588 ms        Memory Size: 128 MB   Max Memory Used: 90 MB   Init Duration: 400.12 ms
       - Duration: 3211.96 ms    Billed Duration: 3212 ms        Memory Size: 128 MB   Max Memory Used: 90 MB
-    - 構成
-      ```text
-      data.archive_file.chat_lambda
-      data.aws_caller_identity.current
-      data.aws_cloudfront_cache_policy.caching_optimized
-      data.aws_cloudfront_response_headers_policy.security_headers
-      data.aws_iam_policy_document.chat_lambda_bedrock
-      data.aws_iam_policy_document.lambda_assume_role
-      data.aws_iam_policy_document.website_bucket
-      data.aws_region.current
-      aws_api_gateway_authorizer.cognito
-      aws_api_gateway_deployment.chatbot
-      aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]
-      aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]
-      aws_api_gateway_integration.chat_post
-      aws_api_gateway_integration.options["chat"]
-      aws_api_gateway_integration.options["root"]
-      aws_api_gateway_integration_response.options["chat"]
-      aws_api_gateway_integration_response.options["root"]
-      aws_api_gateway_method.chat_post
-      aws_api_gateway_method.options["chat"]
-      aws_api_gateway_method.options["root"]
-      aws_api_gateway_method_response.options["chat"]
-      aws_api_gateway_method_response.options["root"]
-      aws_api_gateway_resource.chat
-      aws_api_gateway_rest_api.chatbot
-      aws_api_gateway_stage.prod
-      aws_cloudfront_distribution.website
-      aws_cloudfront_origin_access_control.website
-      aws_cloudwatch_log_group.chat_lambda
-      aws_cognito_user.allowed[0]
-      aws_cognito_user_pool.chatbot
-      aws_cognito_user_pool_client.chatbot
-      aws_iam_role.chat_lambda
-      aws_iam_role_policy.chat_lambda_bedrock
-      aws_iam_role_policy_attachment.chat_lambda_basic
-      aws_lambda_function.chat
-      aws_lambda_permission.api_gateway
-      aws_s3_bucket.website
-      aws_s3_bucket_cors_configuration.website
-      aws_s3_bucket_policy.website
-      aws_s3_bucket_public_access_block.website
-      aws_s3_object.config_js
-      aws_s3_object.frontend["assets/index-CcxwEGk7.css"]
-      aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]
-      aws_s3_object.index_html
-      ```
-      
+  - 公開範囲
+    - 上記記録の通り、未ログイン時のリクエストには 401 エラーが返ることを確認
+  - 構成
+    ```text
+    data.archive_file.chat_lambda
+    data.aws_caller_identity.current
+    data.aws_cloudfront_cache_policy.caching_optimized
+    data.aws_cloudfront_response_headers_policy.security_headers
+    data.aws_iam_policy_document.chat_lambda_bedrock
+    data.aws_iam_policy_document.lambda_assume_role
+    data.aws_iam_policy_document.website_bucket
+    data.aws_region.current
+    aws_api_gateway_authorizer.cognito
+    aws_api_gateway_deployment.chatbot
+    aws_api_gateway_gateway_response.cors["DEFAULT_4XX"]
+    aws_api_gateway_gateway_response.cors["DEFAULT_5XX"]
+    aws_api_gateway_integration.chat_post
+    aws_api_gateway_integration.options["chat"]
+    aws_api_gateway_integration.options["root"]
+    aws_api_gateway_integration_response.options["chat"]
+    aws_api_gateway_integration_response.options["root"]
+    aws_api_gateway_method.chat_post
+    aws_api_gateway_method.options["chat"]
+    aws_api_gateway_method.options["root"]
+    aws_api_gateway_method_response.options["chat"]
+    aws_api_gateway_method_response.options["root"]
+    aws_api_gateway_resource.chat
+    aws_api_gateway_rest_api.chatbot
+    aws_api_gateway_stage.prod
+    aws_cloudfront_distribution.website
+    aws_cloudfront_origin_access_control.website
+    aws_cloudwatch_log_group.chat_lambda
+    aws_cognito_user.allowed[0]
+    aws_cognito_user_pool.chatbot
+    aws_cognito_user_pool_client.chatbot
+    aws_iam_role.chat_lambda
+    aws_iam_role_policy.chat_lambda_bedrock
+    aws_iam_role_policy_attachment.chat_lambda_basic
+    aws_lambda_function.chat
+    aws_lambda_permission.api_gateway
+    aws_s3_bucket.website
+    aws_s3_bucket_cors_configuration.website
+    aws_s3_bucket_policy.website
+    aws_s3_bucket_public_access_block.website
+    aws_s3_object.config_js
+    aws_s3_object.frontend["assets/index-CcxwEGk7.css"]
+    aws_s3_object.frontend["assets/index-Y9S7VBKr.js"]
+    aws_s3_object.index_html
+    ```
+  - 月額試算（2026-12-05時点の概算、USD/月）
+    - 想定：100人 × 1日10回 × 20日 = 20,000回。10ターン会話として平均入力約2,095 tokens、出力約448 tokens。
+    - Bedrock：約$4.67、Lambda：約$0.15、API Gateway：約$0.16、S3・CloudWatch Logs：約$0.13、CloudFront・Cognito等：約$0。
+    - 合計：約$5.10/月（Lambda/API Gatewayの対象無料枠が使える場合：約$4.82/月）。
+
 - AI ツールを使った箇所と、自分で確かめた範囲：
+  - 料金の月額試算には基本的に Copilot Chat で調査を依頼した
+  - レポートには CloudWatch Logs と S3 の無料枠が確認できない、とあったのでその部分を自身で調査したところ、実際には CloudWatch Logs には 5GB の無料枠があることが分かった
 - 気づき・疑問：
+  - terraform では CloudFormation と異なり、途中で失敗したときの自動ロールバック機能がないと聞くが、それで運用に困らないのか疑問
+  - 発展の課題で terraform 外で切り戻しを行ったときに、terraform 側できちんとドラフト状態を検出できていた
 
 ### 実装 の記録
 
@@ -251,6 +262,18 @@
     Plan: 0 to add, 1 to change, 0 to destroy.
     ```
 - 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：
+  - バージョンごとの回数
+    - Version 1: 25
+    - Version 2: 5
+  - ログで見た違い
+    - Version 1
+      - モデル: nova-lite-v1:0
+      - 典型的に回答が50トークン前後で、比較的長い
+      - 応答例は「science, technology, history」などを列挙する傾向
+    - Version 2
+      - モデル: nova-micro-v1:0
+      - 回答は31〜54トークン程度で、より簡潔
+      - 同じ「Hello」への応答でも、文章量と表現が異なる
 - 2-1 切り替えたか、切り戻したか、その理由：
   - 切り替えた：エラー、応答時間、応答内容いずれも問題がなかったため
 - 2-1 切り戻しにかかった時間：
@@ -264,37 +287,89 @@
     - コードに揃えるために、`terraform apply` を利用してもとに戻した
     - コードとの実物の乖離を許すとコードでの管理が不可能になるため
 - 2-2 使った AI と、指示（貼り付け）：
-  ```
-  ```text
-  simplechat の Lambda を、エイリアス live の重み付けで Blue/Green に切り替える作業を手伝ってください。
-  作業するディレクトリは simplechat/terraform です。手順は lectures/07/problem.md の「2-1」と同じです。
-  なお、ソースコード的には 2-1 を終了し、function version を切り戻す手順まで終わっています。
+  - 使った AI
+    - VS Code GitHub Copilot Chat 拡張機能 (Copilot Fusion)
+  - 指示
+    ```text
+    simplechat の Lambda を、エイリアス live の重み付けで Blue/Green に切り替える作業を手伝ってください。
+    作業するディレクトリは simplechat/terraform です。手順は lectures/07/problem.md の「2-1」と同じです。
+    なお、ソースコード的には 2-1 を終了し、function version を切り戻す手順まで終わっています。
 
-  Green の変更：<例：index.py の maxTokens を 16 にする（わざと小さくして、回答が途中で切れる Green にする）>
-  判断の基準：<例：エラーが 0 件、応答時間が Blue の 2 倍を超えない、回答が途中で切れない（ログの stopReason が max_tokens でない）>
+    Green の変更：<例：index.py の maxTokens を 16 にする（わざと小さくして、回答が途中で切れる Green にする）>
+    判断の基準：<例：エラーが 0 件、応答時間が Blue の 2 倍を超えない、回答が途中で切れない（ログの stopReason が max_tokens でない）>
 
-  次のルールを必ず守ってください。
-  - 次の 3 か所では作業を止めて報告し、私が「承認」と書くまで先に進まない
-    1. Green を出す terraform apply の前（plan の結果を報告する）
-    2. カナリアの確認のあと（バージョンごとの回数・エラー・応答時間を表にし、切り替えか切り戻しかを、理由とともに提案する）
-    3. 切り替え（または切り戻し）の terraform apply の前
-  - terraform apply には、私が承認した plan のファイルだけを渡す。-auto-approve は使わない
-  - terraform destroy、terraform state のコマンド、force-unlock、AWS の設定の変更はしない
-  - 変更してよいファイルは terraform.tfvars と、Green の変更に必要なファイルだけ
-  - アカウント ID・メールアドレス・トークンを報告に書かない
-  - 分からないこと、想定と違うことがあれば、推測で進めずに止めて質問する
-  - 実行ログなどは lectures/07/enfancement02-ai.log (コミットしない)などに各ステップごとに追記してあとから検証可能とすること
-  ```
+    次のルールを必ず守ってください。
+    - 次の 3 か所では作業を止めて報告し、私が「承認」と書くまで先に進まない
+      1. Green を出す terraform apply の前（plan の結果を報告する）
+      2. カナリアの確認のあと（バージョンごとの回数・エラー・応答時間を表にし、切り替えか切り戻しかを、理由とともに提案する）
+      3. 切り替え（または切り戻し）の terraform apply の前
+    - terraform apply には、私が承認した plan のファイルだけを渡す。-auto-approve は使わない
+    - terraform destroy、terraform state のコマンド、force-unlock、AWS の設定の変更はしない
+    - 変更してよいファイルは terraform.tfvars と、Green の変更に必要なファイルだけ
+    - アカウント ID・メールアドレス・トークンを報告に書かない
+    - 分からないこと、想定と違うことがあれば、推測で進めずに止めて質問する
+    - 実行ログなどは lectures/07/enfancement02-ai.log (コミットしない)などに各ステップごとに追記してあとから検証可能とすること
+    ```
 - 2-2 ① デプロイの報告と、自分の判断：
+  - Green について下記の二点を確認
+    - index.py の maxTokens を 16 にするという変更
+    - エラーが0件、応答時間がBlueの2倍を超えない、回答が途中で切れない（ログのstopReasonがmax_tokensでない）
+  - プラン作成後に、計画の内容の確認と承認を求めた
+  - 自分の判断：承認
 - 2-2 ② カナリアの状況の報告と、自分の判断：
+  - カナリア状況の確認
+    ```
+    30回のカナリア結果を集計しました。5回すべてのGreenが stopReason=max_tokens で終了しており、停止基準に達しています。エラーと応答時間は基準内ですが、回答切れのため切り戻しを推奨します。結果を監査ログに追記します。
+    【承認地点2：カナリア確認後】カナリアの結果は次のとおりです（30回、Lambda statusCode=200/success=true は全回、FunctionError なし）。
+
+    バージョン	役割	回数	エラー	stopReason	warm実行時間（cold start除外）
+    1	Blue	25	0	end_turn 25/25	24回、365.01–1192.28 ms、平均535.11 ms
+    3	Green	5	0	max_tokens 5/5（各16 output tokens）	4回、367.54–465.40 ms、平均416.42 ms
+    CloudWatchのLambda Error: は0件でした。遅延基準も通過しています（Greenの平均・最大ともBlue平均の2倍=1070.22 ms未満）。ただしGreenは全5回とも max_tokens で終了しており、「回答が途中で切れない」基準に失敗しました。
+
+    提案：切り戻し（liveをversion 1に戻し、canary_weight=0）。このまま進める場合は「承認」と選択してください。Greenへ切り替える判断を選ぶこともできますが、基準未達を了承したうえでの選択になります。
+    ```
+  - 自分の判断
+    - 切り戻しを承認
 - 2-2 ③ 切り替えの報告と、自分の判断：
+  - 報告
+    ```
+    承認地点3：切り戻しapply前】version 1へ戻すplanを作成しました。まだapplyしていません。
+
+    Planファイル: simplechat/terraform/day7-ai-rollback.tfplan
+    SHA-256: dcf57b0bb7acf193e3985a7ddc0e7ea014aaf6088a535368066ffd34b3499569
+    Plan: 0 to add, 1 to change, 0 to destroy
+    aws_lambda_alias.live からversion 3への10%ルーティングを外し、primary version 1を維持する変更のみです。Lambdaコードや公開バージョンは変更せず、削除・置換もありません。
+    この承認済みplanファイルで切り戻しapplyを実行する場合は「承認」と入力してください。
+    ```
+    ```
+    Greenを10%で公開し、カナリア確認後にversion 1へ切り戻しました。両方のapplyは、承認されたplanファイルのハッシュ一致を確認してから実行しています。
+
+    30回の検証では、Blue（v1）が25回、Green（v3）が5回。エラーは0件でした。
+    Greenは5回すべて stopReason=max_tokens（各16 output tokens）で終了し、「回答が途中で切れない」基準を満たさなかったため、切り戻しを提案・実行しました。遅延基準は通過しています。
+    切り戻し後はaliasがv1のみを指し、テスト呼び出しも ExecutedVersion=1、200:ok。Terraformの再planも No changes. でした。
+    enfancement02-ai.log に各段階のplan・判断・結果を記録しました。未コミットです。現在、ソースの maxTokens=16 とGreen v3は残っていますが、liveの利用者にはv1が配信されています。Bedrockへ切り戻すコード変更や追加applyは行っていません。
+
+    terraform validate は成功しました。terraform fmt -check は既存の api_gateway.tf の書式差分を検出しましたが、変更範囲外のため修正していません。
+    ```
+  - 自分の判断
+    - 承認
 - 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：
+  - 下記のようにターミナルコマンドでエラー
+    ```
+    liasはversion 1を主系、version 3を10%に設定できています。30回検証の実行スクリプトが最初の呼び出し後にローカルの表示処理で構文エラーになったため、アプリの応答自体を確認し、修正した集計処理で新たに30回測定します。
+    ```
+  - 実行ログをファイルに保存するように指定していたが、コマンドのログというよりも自身のやったことの報告となっていた。こちらの指示が不明瞭であったために発生した可能性がある。
+  - 自分で行った 2-1 との違い
+    - 各工程の確認のステップはむしろ細かい(validateなど)
+    - スクリプトなどを駆使して正確に集計する
+    - terafform 実行後も、aws コマンドなどで細かく状態を確認
 
 ## 片付け
 
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
+- 片付けの状況：後で行う（予定の時期： 12/7）
 - `terraform destroy` の最後の行：
 - state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
