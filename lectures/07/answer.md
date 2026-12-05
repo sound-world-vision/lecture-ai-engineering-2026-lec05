@@ -208,20 +208,83 @@
   Using model: gemini-3.5-flash-lite
   REPORT Duration: 3715.88 ms  Billed Duration: 3716 ms  Max Memory Used: 91 MB
   ```
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：未実施。発展1のGemini構成を維持しており、発展2へ進む前にBedrock構成へ戻す予定。
+- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+  - plan の最後の行：
+    ```
+    Plan: 1 to add, 2 to change, 1 to destroy. # モデルIDを元に戻し忘れていた際
+    Plan: 0 to add, 1 to change, 0 to destroy. # モデルIDも元にもどしたあと
+    ```
+  - ログ:
+    ```
+    Using model: us.amazon.nova-lite-v1:0
+    REPORT Duration: 4730.73 ms  Billed Duration: 5113 ms  Max Memory Used: 90 MB  Init Duration: 382.07 ms
+    ```
 
 ### 発展2 の記録
 
 <!-- 発展2 まで進んだら書きます。plan やログは、必要な部分を貼り付けてかまいません（アカウント ID・メールアドレスは伏せます。plan は STEP 3 の手順 5 のコマンドの結果から貼ります）。 -->
 
 - 2-1 判断の基準（Green を出す前に決めたもの）：
+  - エラーの回数が 0
+  - 応答時間が Blue の 2 倍を超えない
 - 2-1 Green の変更：
+  ```
+  model_id       = "us.amazon.nova-micro-v1:0" # すでにある行を書き換える
+  stable_version = "1"                         # 手順 1 で確かめた番号
+  canary_weight  = 0.1
+  ```
 - 2-1 各段階の plan の最後の行（エイリアス化・カナリア・切り替え・切り戻し）：
+  - エイリアス化
+    ```
+    Plan: 3 to add, 3 to change, 2 to destroy.
+    ```
+  - カナリア
+    ```
+    Plan: 0 to add, 2 to change, 0 to destroy.
+    ```
+  - 切り替え
+    ```
+    Plan: 0 to add, 1 to change, 0 to destroy.
+    ```
+  - 切り戻し
+    ```
+    Plan: 0 to add, 1 to change, 0 to destroy.
+    ```
 - 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：
 - 2-1 切り替えたか、切り戻したか、その理由：
+  - 切り替えた：エラー、応答時間、応答内容いずれも問題がなかったため
 - 2-1 切り戻しにかかった時間：
+  - 0m15.415s
 - 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：
+  - plan
+    ```
+    Plan: 0 to add, 1 to change, 0 to destroy.
+    ```
+  - どちらにそろえたか
+    - コードに揃えるために、`terraform apply` を利用してもとに戻した
+    - コードとの実物の乖離を許すとコードでの管理が不可能になるため
 - 2-2 使った AI と、指示（貼り付け）：
+  ```
+  ```text
+  simplechat の Lambda を、エイリアス live の重み付けで Blue/Green に切り替える作業を手伝ってください。
+  作業するディレクトリは simplechat/terraform です。手順は lectures/07/problem.md の「2-1」と同じです。
+  なお、ソースコード的には 2-1 を終了し、function version を切り戻す手順まで終わっています。
+
+  Green の変更：<例：index.py の maxTokens を 16 にする（わざと小さくして、回答が途中で切れる Green にする）>
+  判断の基準：<例：エラーが 0 件、応答時間が Blue の 2 倍を超えない、回答が途中で切れない（ログの stopReason が max_tokens でない）>
+
+  次のルールを必ず守ってください。
+  - 次の 3 か所では作業を止めて報告し、私が「承認」と書くまで先に進まない
+    1. Green を出す terraform apply の前（plan の結果を報告する）
+    2. カナリアの確認のあと（バージョンごとの回数・エラー・応答時間を表にし、切り替えか切り戻しかを、理由とともに提案する）
+    3. 切り替え（または切り戻し）の terraform apply の前
+  - terraform apply には、私が承認した plan のファイルだけを渡す。-auto-approve は使わない
+  - terraform destroy、terraform state のコマンド、force-unlock、AWS の設定の変更はしない
+  - 変更してよいファイルは terraform.tfvars と、Green の変更に必要なファイルだけ
+  - アカウント ID・メールアドレス・トークンを報告に書かない
+  - 分からないこと、想定と違うことがあれば、推測で進めずに止めて質問する
+  - 実行ログなどは lectures/07/enfancement02-ai.log (コミットしない)などに各ステップごとに追記してあとから検証可能とすること
+  ```
 - 2-2 ① デプロイの報告と、自分の判断：
 - 2-2 ② カナリアの状況の報告と、自分の判断：
 - 2-2 ③ 切り替えの報告と、自分の判断：
