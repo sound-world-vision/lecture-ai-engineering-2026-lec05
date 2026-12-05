@@ -3,8 +3,6 @@ import json
 import os
 import boto3
 import re  # 正規表現モジュールをインポート
-import urllib.error
-import urllib.request
 from datetime import datetime, timedelta, timezone
 from botocore.config import Config
 from botocore.exceptions import ClientError
@@ -248,88 +246,4 @@ def lambda_handler(event, context):
         return make_response(500, {
             "success": False,
             "error": "Internal server error"
-        })
-
-
-gemini_api_key = None
-
-
-def get_gemini_api_key():
-    global gemini_api_key
-    if gemini_api_key is None:
-        secret_arn = os.environ.get("GEMINI_API_KEY_SECRET_ARN")
-        if not secret_arn:
-            raise RuntimeError("GEMINI_API_KEY_SECRET_ARN is not configured")
-        secret = boto3.client("secretsmanager").get_secret_value(SecretId=secret_arn)
-        gemini_api_key = secret["SecretString"]
-    return gemini_api_key
-
-
-def gemini_lambda_handler(event, context):
-    try:
-        message, conversation_history = parse_request(event)
-        print("Using model:", MODEL_ID)
-
-        contents = [
-            {
-                "role": "user" if item["role"] == "user" else "model",
-                "parts": [{"text": item["content"]}],
-            }
-            for item in conversation_history
-        ]
-        contents.append({"role": "user", "parts": [{"text": message}]})
-
-        request_payload = {
-            "contents": contents,
-            "generationConfig": {
-                "maxOutputTokens": 512,
-                "temperature": 0.7,
-                "topP": 0.9,
-            },
-        }
-        request = urllib.request.Request(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL_ID}:generateContent",
-            data=json.dumps(request_payload).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "x-goog-api-key": get_gemini_api_key(),
-            },
-            method="POST",
-        )
-        with urllib.request.urlopen(request, timeout=25) as response:
-            response_body = json.loads(response.read().decode("utf-8"))
-
-        candidates = response_body.get("candidates")
-        if not candidates or not candidates[0].get("content", {}).get("parts"):
-            raise RuntimeError("No response content from Gemini")
-        assistant_response = candidates[0]["content"]["parts"][0].get("text")
-        if not isinstance(assistant_response, str):
-            raise RuntimeError("Gemini response did not contain text")
-
-        messages = conversation_history.copy()
-        messages.append({"role": "user", "content": message})
-        messages.append({"role": "assistant", "content": assistant_response})
-        return make_response(200, {
-            "success": True,
-            "response": assistant_response,
-            "conversationHistory": messages,
-        })
-
-    except BadRequest as error:
-        print("Bad request:", str(error))
-        return make_response(400, {
-            "success": False,
-            "error": str(error),
-        })
-    except urllib.error.HTTPError as error:
-        print("Gemini API request failed with HTTP status:", error.code)
-        return make_response(502, {
-            "success": False,
-            "error": "Language model API request failed",
-        })
-    except Exception as error:
-        print("Error:", str(error))
-        return make_response(500, {
-            "success": False,
-            "error": "Internal server error",
         })

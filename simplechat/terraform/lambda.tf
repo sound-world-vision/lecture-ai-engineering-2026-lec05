@@ -28,22 +28,30 @@ resource "aws_iam_role_policy_attachment" "chat_lambda_basic" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
-# Gemini API キーを読む権限
-data "aws_secretsmanager_secret" "gemini_api_key" {
-  name = "simplechat/gemini-api-key"
-}
-
-data "aws_iam_policy_document" "chat_lambda_gemini" {
+# Bedrock のモデルを呼び出す権限
+data "aws_iam_policy_document" "chat_lambda_bedrock" {
   statement {
-    actions   = ["secretsmanager:GetSecretValue"]
-    resources = [data.aws_secretsmanager_secret.gemini_api_key.arn]
+    actions = [
+      "bedrock:InvokeModel",
+      "bedrock:InvokeModelWithResponseStream",
+    ]
+    resources = ["*"]
+  }
+
+  # 共有の Bedrock のロールを引き受ける権限（第 7 回の授業のための一時的な仕組み）
+  dynamic "statement" {
+    for_each = var.shared_bedrock_role_arn == "" ? [] : [var.shared_bedrock_role_arn]
+    content {
+      actions   = ["sts:AssumeRole"]
+      resources = [statement.value]
+    }
   }
 }
 
-resource "aws_iam_role_policy" "chat_lambda_gemini" {
-  name   = "gemini-api-secret"
+resource "aws_iam_role_policy" "chat_lambda_bedrock" {
+  name   = "bedrock-invoke"
   role   = aws_iam_role.chat_lambda.id
-  policy = data.aws_iam_policy_document.chat_lambda_gemini.json
+  policy = data.aws_iam_policy_document.chat_lambda_bedrock.json
 }
 
 # ロググループを Terraform で管理し、保持期間を設定する。
@@ -66,7 +74,7 @@ resource "aws_lambda_function" "chat" {
   role          = aws_iam_role.chat_lambda.arn
 
   runtime     = "python3.14"
-  handler     = "index.gemini_lambda_handler"
+  handler     = "index.lambda_handler"
   timeout     = var.lambda_timeout_seconds
   memory_size = 128
 
@@ -75,14 +83,14 @@ resource "aws_lambda_function" "chat" {
 
   environment {
     variables = {
-      MODEL_ID                   = var.model_id
-      GEMINI_API_KEY_SECRET_ARN = data.aws_secretsmanager_secret.gemini_api_key.arn
+      MODEL_ID                = var.model_id
+      SHARED_BEDROCK_ROLE_ARN = var.shared_bedrock_role_arn
     }
   }
 
   depends_on = [
     aws_iam_role_policy_attachment.chat_lambda_basic,
-    aws_iam_role_policy.chat_lambda_gemini,
+    aws_iam_role_policy.chat_lambda_bedrock,
     aws_cloudwatch_log_group.chat_lambda,
   ]
 }
