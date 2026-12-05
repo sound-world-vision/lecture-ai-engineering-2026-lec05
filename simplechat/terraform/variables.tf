@@ -52,6 +52,14 @@ variable "model_id" {
   default     = "us.amazon.nova-lite-v1:0"
 }
 
+# 第 7 回の授業のための一時的な仕組み。最終課題などでは利用不可。
+# 共有のロールは宿題提出期限のあとに消える。
+variable "shared_bedrock_role_arn" {
+  description = "このアカウントで Bedrock がまだ使えないときに Lambda が使う、共有の Bedrock のロール（空にすると使わない）"
+  type        = string
+  default     = "arn:aws:iam::801829805030:role/simplechat-shared-bedrock"
+}
+
 variable "lambda_timeout_seconds" {
   description = "チャット用 Lambda のタイムアウト（秒）"
   type        = number
@@ -62,4 +70,21 @@ variable "log_retention_days" {
   description = "Lambda のログ（CloudWatch Logs）の保持日数"
   type        = number
   default     = 7
+}
+
+variable "stable_version" {
+  description = "エイリアス live が主に指すバージョン（Blue）。null のときは最新のバージョン"
+  type        = string
+  default     = null
+}
+
+variable "canary_weight" {
+  description = "最新のバージョン（Green）に振り分ける割合（0 以上 1 未満）"
+  type        = number
+  default     = 0
+
+  validation {
+    condition     = var.canary_weight >= 0 && var.canary_weight < 1
+    error_message = "canary_weight は 0 以上 1 未満にしてください。"
+  }
 }
