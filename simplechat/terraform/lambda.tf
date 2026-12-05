@@ -81,6 +81,8 @@ resource "aws_lambda_function" "chat" {
   filename         = data.archive_file.chat_lambda.output_path
   source_code_hash = data.archive_file.chat_lambda.output_base64sha256
 
+  publish = true
+
   environment {
     variables = {
       MODEL_ID                = var.model_id
