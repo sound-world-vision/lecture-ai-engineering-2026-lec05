@@ -177,11 +177,38 @@
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
 - 接続先と、使ったモデル：
+  - Gemini API（`gemini-3.5-flash-lite`）
+  - `POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent` に接続。
 - API の仕様（認証・リクエストとレスポンスの形）：
+  - `x-goog-api-key` ヘッダーで認証
+  - `contents` に `user` / `model` の発言を `parts[].text` として送信
+  - 応答は `candidates[0].content.parts[0].text` から取得
+  - 生成設定は `maxOutputTokens: 512`、`temperature: 0.7`、`topP: 0.9`
 - API キーの渡し方：
+  - AWS Secrets Manager の `simplechat/gemini-api-key` に保存
+  - Terraform から Lambda へはシークレットの ARN のみを環境変数で渡す
+  - 実行ロールにはそのシークレットだけを対象に `secretsmanager:GetSecretValue` を許可
+  - Lambda はキーを取得して実行環境内でキャッシュ
 - 観測した失敗と、その原因・修正の根拠：
+  - Gemini APIのHTTPエラー（`Gemini API request failed`） => なし
+  - Lambdaの`Error:`ログ => なし
+  - 失敗は未観測のため、修正もなし。
 - 動作の結果（Lambda のログなど）：
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+  - チャット画面で回答を確認
+  - CloudWatch Logsには `Using model: gemini-3.5-flash-lite` が3回記録
+  - 対応するLambda実行時間は約6.39秒、5.45秒、3.72秒
+  - エラー記録なし
+  ```
+  Using model: gemini-3.5-flash-lite
+  REPORT Duration: 6387.04 ms  Billed Duration: 6722 ms  Max Memory Used: 91 MB  Init Duration: 334.37 ms
+
+  Using model: gemini-3.5-flash-lite
+  REPORT Duration: 5454.63 ms  Billed Duration: 5455 ms  Max Memory Used: 91 MB
+
+  Using model: gemini-3.5-flash-lite
+  REPORT Duration: 3715.88 ms  Billed Duration: 3716 ms  Max Memory Used: 91 MB
+  ```
+- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：未実施。発展1のGemini構成を維持しており、発展2へ進む前にBedrock構成へ戻す予定。
 
 ### 発展2 の記録
 
