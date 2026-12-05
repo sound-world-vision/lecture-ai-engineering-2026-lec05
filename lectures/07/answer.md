@@ -144,10 +144,33 @@
 
 <!-- 実装まで進んだら書きます。 -->
 
-- 変更したところと理由：
+- 変更したところと理由： index.py の maxTokens を 2048 に変更（理由：インフラではなくコードの差分を terraform がどう検出するかみるため）
 - plan の差分（最後の行と、変わるリソース）：
+  ```
+    # aws_lambda_function.chat will be updated in-place
+  ~ resource "aws_lambda_function" "chat" {
+        id                             = "simplechat-chat"
+      ~ last_modified                  = "2026-11-30T11:22:44.004+0000" -> (known after apply)
+      ~ source_code_hash               = "brxEawySDbKyPxuBaYHMWxOTTst568fAsfmeVyulcu0=" -> "rIGQI4/PmzEH2yZqeBGPJu5fP2W2U0k6I+7NPmiKXHo="
+        tags                           = {}
+        # (30 unchanged attributes hidden)
+
+        # (4 unchanged blocks hidden)
+    }
+
+  Plan: 0 to add, 1 to change, 0 to destroy.
+  ```
+
 - 変更の前後の結果（同じ質問での違い）：
+  - 変更前は 600 文字程度で回答してきたのと同じ質問に、およそ 1000 文字近い回答を生成した。
 - 戻し方と、戻した結果：
+  ```
+  git restore simplechat/lambda/index.py
+  cd simplechat/frontend && npm ci && npm run build && cd ../terraform
+  terraform plan -out=day7.tfplan
+  terraform apply day7.tfplan
+  ```
+  デプロイは成功した。変更後に同じ質問をすると、やはりリストア前よりも短い回答をする傾向が見られた。
 
 ### 発展1 の記録
 
