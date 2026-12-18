@@ -205,8 +205,6 @@ claude mcp add --transport http hubspot --scope user https://mcp.hubspot.com/ant
 - Claude Code では `headers` など認証などに必要な情報を渡せる
 - Claude Code では設定ファイルで直接値を指定せず環境変数を展開させることも可能
 - Claude Code ではファイルの格納場所やファイル名がはスコープによって異なる
-- 設定ファイルの書式自体は Claude Code のプロジェクトスコープの設定ファイルとほぼ同じ
-- ただし Claude Code ではスコープによって格納されるファイルと書式が異なる
 - Claude Code では CLI で設定の追加・削除などが可能なためプロプラム的な制御が容易
 
 ### Agent Plugsins Specification
